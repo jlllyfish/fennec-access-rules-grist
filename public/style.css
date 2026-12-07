@@ -6,3 +6,13 @@ h1 { font-size: 18px; margin: 0; }
 .status.ok { background: #e5f4e4; }
 .status.warn { background: #f9eeda; }
 .status.error { background: #fbebeb; }
+h2 { font-size: 15px; margin: 16px 0 8px; }
+form { display: grid; gap: 6px; max-width: 420px; }
+label { font-weight: 600; }
+label.inline { font-weight: normal; }
+input[type=password], select { padding: 6px 8px; border: 1px solid #c9c9d1; border-radius: 4px; font: inherit; }
+.row { display: flex; gap: 8px; margin-top: 6px; }
+button { padding: 6px 12px; border: 0; border-radius: 4px; background: #16b378; color: #fff; font: inherit; cursor: pointer; }
+button.secondary { background: #e7e7ec; color: #262633; }
+button:disabled { opacity: .6; cursor: default; }
+.note { color: #6b6b80; font-size: 12px; }

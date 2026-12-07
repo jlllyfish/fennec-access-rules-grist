@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createProxyHandler } from './lib/proxy.js';
 
 const PUBLIC_DIR = join(fileURLToPath(new URL('.', import.meta.url)), 'public');
 
@@ -47,10 +48,13 @@ export function resolvePublicPath(urlPath) {
   return full.startsWith(PUBLIC_DIR + sep) ? full : null;
 }
 
-export function createApp({ frameAncestors = process.env.FRAME_ANCESTORS || DEFAULT_FRAME_ANCESTORS } = {}) {
+export function createApp({ frameAncestors = process.env.FRAME_ANCESTORS || DEFAULT_FRAME_ANCESTORS, proxy = createProxyHandler() } = {}) {
   const headers = securityHeaders(frameAncestors);
   return createServer(async (req, res) => {
     for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+
+    const url = req.url.split('?')[0];
+    if (url.startsWith('/api/albert/')) return proxy(req, res, url.slice('/api/albert'.length));
 
     if (req.url === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'application/json' });

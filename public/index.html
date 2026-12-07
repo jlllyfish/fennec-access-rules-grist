@@ -13,8 +13,22 @@
     <h1>Fennec</h1>
     <p class="sub">Règles d'accès à partir d'une demande en français</p>
     <p id="status" class="status" role="status">Connexion à Grist…</p>
+
     <section id="app" hidden>
-      <p>Vous êtes propriétaire : le widget pourra créer des règles. (Étapes suivantes à venir.)</p>
+      <h2>Connexion à Albert</h2>
+      <form id="albert-form" autocomplete="off">
+        <label for="albert-key">Clé API Albert</label>
+        <input id="albert-key" type="password" placeholder="sk-…" spellcheck="false">
+        <label class="inline"><input id="albert-remember" type="checkbox"> Se souvenir de la clé sur ce navigateur</label>
+        <label for="albert-model">Modèle</label>
+        <select id="albert-model"><option value="">Par défaut</option></select>
+        <div class="row">
+          <button id="albert-test" type="submit">Tester la connexion</button>
+          <button id="albert-forget" type="button" class="secondary">Oublier la clé</button>
+        </div>
+      </form>
+      <p id="albert-result" class="status" role="status" hidden></p>
+      <p class="note">La clé reste dans ce navigateur. Elle n'est pas enregistrée dans le document Grist.</p>
     </section>
   </main>
 </body>

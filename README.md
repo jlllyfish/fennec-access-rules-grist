@@ -27,6 +27,10 @@ Railway (tests) ou Scalingo : l'application est détectée comme Node et lancée
 | Variable | Rôle | Défaut |
 | --- | --- | --- |
 | `FRAME_ANCESTORS` | Pages Grist autorisées à afficher le widget (séparées par des espaces) | `https://grist.numerique.gouv.fr` |
+| `ALBERT_MODEL` | Modèle utilisé par défaut | `gpt-oss-120b` |
+| `ALBERT_FALLBACK_MODEL` | Modèle essayé si le premier est saturé (503) | `gemma-4-31b-it` |
+
+Aucune clé Albert n'est configurée sur le serveur : chaque utilisateur saisit la sienne dans le widget.
 
 ## Tester dans Grist (étape 0)
 
@@ -67,3 +71,21 @@ Code de sortie 0 si tout est bon.
 Choisir le modèle : `--model ID` ou la variable `ALBERT_MODEL`. Comparer tous les modèles de chat (5 appels chacun) : `node scripts/albert-check.mjs --compare`.
 
 Si la réponse est vide, le message indique `finish_reason` et la présence d'un raisonnement : un modèle à raisonnement peut épuiser `max_tokens` avant de répondre.
+
+## Connexion à Albert depuis le widget (étape 2)
+
+Le widget appelle `api/albert/models` et `api/albert/chat/completions` sur son propre serveur, qui relaie vers Albert avec la clé saisie par l'utilisateur.
+
+Protections du proxy : clé obligatoire, relayée mais jamais stockée ni journalisée ; appels d'une autre origine refusés ; pas d'en-tête CORS ; seuls ces deux chemins ; corps limité à 64 Ko ; champs filtrés et `max_tokens` plafonné à 4 000 ; 30 requêtes par minute et par IP ; délai de 90 s ; repli automatique sur `ALBERT_FALLBACK_MODEL` si le modèle est saturé.
+
+Côté widget, la clé est gardée dans le navigateur (session, ou stockage local si « Se souvenir » est coché), jamais dans les options du widget, qui sont enregistrées dans le document.
+
+### Tester dans Grist
+
+1. Redéployer sur Railway, recharger le widget.
+2. Saisir la clé, cliquer « Tester la connexion » : message vert avec le modèle et le temps de réponse.
+3. Clé fausse : message rouge « Clé refusée ».
+4. Choisir un autre modèle dans la liste, retester.
+5. Fermer l'onglet puis rouvrir : la clé est oubliée, sauf si « Se souvenir » était coché.
+6. Dans les outils de développement (onglet Réseau) : les appels partent vers le serveur Fennec, jamais directement vers Albert.
+7. Dans les logs Railway : la clé n'apparaît pas.
