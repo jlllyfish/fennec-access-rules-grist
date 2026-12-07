@@ -41,9 +41,18 @@ Railway (tests) ou Scalingo : l'application est détectée comme Node et lancée
 
 Hors navigateur, pour valider la clé, le modèle et le format JSON avant de toucher au widget.
 
+macOS / Linux :
+
 ```sh
 read -s ALBERT_API_KEY && export ALBERT_API_KEY   # la clé ne reste pas dans l'historique du terminal
 node scripts/albert-check.mjs                     # options : --model ID, --runs 20, --timeout 60
+```
+
+Windows PowerShell :
+
+```powershell
+$env:ALBERT_API_KEY = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'Clé Albert')).Password
+node scripts/albert-check.mjs
 ```
 
 Le script vérifie, sans jamais afficher la clé :

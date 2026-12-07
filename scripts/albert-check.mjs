@@ -3,6 +3,7 @@
 // Usage : ALBERT_API_KEY=sk-... node scripts/albert-check.mjs [--model ID] [--runs 20] [--timeout 60]
 // La clé n'est jamais affichée.
 import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import { albertFetch, listModels, chatModels, messageContent, AlbertError } from '../lib/albert.js';
 import { PROBE_SCHEMA, PROBE_MESSAGES, validateProbe } from '../lib/probe-schema.js';
 
@@ -108,4 +109,5 @@ async function main() {
   process.exit(report.every(Boolean) ? 0 : 1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// Point d'entrée : pathToFileURL gère aussi les chemins Windows (C:\...).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
