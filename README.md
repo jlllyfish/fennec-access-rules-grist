@@ -63,3 +63,7 @@ Le script vérifie, sans jamais afficher la clé :
 4. 20 appels à la suite : taux de JSON valide, temps médian et 90e centile, échecs par type (`b` = modèle saturé, `q` = quota, `t` = délai, `j` = JSON cassé, `s` = schéma non respecté).
 
 Code de sortie 0 si tout est bon.
+
+Choisir le modèle : `--model ID` ou la variable `ALBERT_MODEL`. Comparer tous les modèles de chat (5 appels chacun) : `node scripts/albert-check.mjs --compare`.
+
+Si la réponse est vide, le message indique `finish_reason` et la présence d'un raisonnement : un modèle à raisonnement peut épuiser `max_tokens` avant de répondre.

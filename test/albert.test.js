@@ -85,3 +85,16 @@ test('stats', () => {
   const s = stats([{ ok: true, ms: 100 }, { ok: true, ms: 300 }, { ok: false, ms: 200, kind: 'busy' }]);
   assert.deepEqual(s, { total: 3, valid: 2, medianMs: 200, p90Ms: 300, failures: { busy: 1 } });
 });
+
+test('messageContent explique une réponse vide (modèle à raisonnement)', () => {
+  assert.throws(
+    () => messageContent({ choices: [{ finish_reason: 'length', message: { content: null, reasoning_content: '...' } }] }),
+    e => e.kind === 'format' && /finish_reason=length/.test(e.message) && /raisonnement/.test(e.message),
+  );
+});
+
+test('isCandidate écarte les modèles OCR', async () => {
+  const { isCandidate } = await import('../scripts/albert-check.mjs');
+  assert.equal(isCandidate('lightonocr-3-4b'), false);
+  assert.equal(isCandidate('gpt-oss-120b'), true);
+});

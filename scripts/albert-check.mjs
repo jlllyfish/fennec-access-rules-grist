@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Étape 1 du plan : vérifier la connexion à Albert depuis un poste, hors navigateur.
 // Usage : ALBERT_API_KEY=sk-... node scripts/albert-check.mjs [--model ID] [--runs 20] [--timeout 60]
+//         ALBERT_API_KEY=sk-... node scripts/albert-check.mjs --compare [--runs 5]   (tous les modèles de chat)
 // La clé n'est jamais affichée.
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
@@ -12,7 +13,7 @@ export function chatBody(model) {
     model,
     messages: PROBE_MESSAGES,
     temperature: 0,
-    max_tokens: 800,
+    max_tokens: 4000, // marge pour les modèles à raisonnement
     response_format: { type: 'json_schema', json_schema: { name: 'fennec_probe', strict: true, schema: PROBE_SCHEMA } },
   };
 }
@@ -53,9 +54,37 @@ async function expectAuthError(label, apiKey, base) {
   }
 }
 
+// Les modèles d'OCR sont listés en text-generation mais ne servent pas ici.
+export const isCandidate = id => !/ocr/i.test(id);
+
+async function compareModels(models, opts, n) {
+  console.log(`\nComparaison : ${n} appel(s) par modèle`);
+  const rows = [];
+  for (const model of models.filter(isCandidate)) {
+    process.stdout.write(`${model} `);
+    const runs = [];
+    for (let i = 0; i < n; i++) {
+      const r = await oneRun(model, opts);
+      runs.push(r);
+      process.stdout.write(r.ok ? '.' : r.kind[0]);
+    }
+    const s = stats(runs);
+    const firstError = runs.find(r => !r.ok);
+    rows.push({ modèle: model, valides: `${s.valid}/${s.total}`, 'médiane ms': s.medianMs, 'p90 ms': s.p90Ms, 'première erreur': firstError ? firstError.detail.slice(0, 80) : '' });
+    console.log();
+  }
+  console.table(rows);
+  process.exit(0);
+}
+
 async function main() {
   const { values } = parseArgs({
-    options: { model: { type: 'string' }, runs: { type: 'string', default: '20' }, timeout: { type: 'string', default: '60' } },
+    options: {
+      model: { type: 'string' },
+      runs: { type: 'string' },
+      timeout: { type: 'string', default: '90' },
+      compare: { type: 'boolean', default: false },
+    },
   });
   const apiKey = process.env.ALBERT_API_KEY;
   if (!apiKey) {
@@ -85,15 +114,17 @@ async function main() {
     line(r.ok, r.label, r.detail);
   }
 
+  if (values.compare) return compareModels(models, opts, Number(values.runs || 5));
+
   // 3. Un appel json_schema
-  const model = values.model || models[0];
+  const model = values.model || process.env.ALBERT_MODEL || models.filter(isCandidate)[0];
   console.log(`\nModèle testé : ${model}`);
   const first = await oneRun(model, opts);
   line(first.ok, 'POST /chat/completions avec json_schema', first.ok ? `${first.ms} ms` : `${first.kind} : ${first.detail}`);
   if (first.parsed) console.log(JSON.stringify(first.parsed, null, 2));
 
   // 4. Répétition
-  const n = Number(values.runs);
+  const n = Number(values.runs || 20);
   console.log(`\n${n} appels à la suite…`);
   const runs = [];
   for (let i = 0; i < n; i++) {
