@@ -1,0 +1,38 @@
+# Fennec : règles d'accès Grist par l'IA
+
+Widget personnalisé Grist qui crée des règles d'accès à partir d'une demande en français, avec Albert (l'IA de l'État).
+L'IA ne voit que le schéma du document (tables et colonnes), jamais les valeurs des cellules.
+
+Un seul serveur Node sert les fichiers du widget et, à partir de l'étape 2, relaie les appels à Albert. Comme widget et proxy ont la même origine, il n'y a pas de CORS à gérer.
+
+## État : étape 0 (socle)
+
+- Le widget demande l'accès complet (`requiredAccess: 'full'`).
+- Il vérifie le rôle de la personne sans rien écrire : il demande à Grist d'ajouter une règle liée à une ressource qui n'existe pas. Grist refuse toujours, et son message d'erreur indique le rôle.
+- L'interface ne s'affiche que pour un propriétaire du document.
+
+## Lancer en local
+
+```sh
+npm start          # http://localhost:3000
+npm test
+```
+
+Aucune dépendance à installer (Node 20 ou plus).
+
+## Déployer
+
+Railway (tests) ou Scalingo : l'application est détectée comme Node et lancée avec `npm start` (voir `Procfile`). Le port vient de la variable `PORT`.
+
+| Variable | Rôle | Défaut |
+| --- | --- | --- |
+| `FRAME_ANCESTORS` | Pages Grist autorisées à afficher le widget (séparées par des espaces) | `https://grist.numerique.gouv.fr` |
+
+## Tester dans Grist (étape 0)
+
+1. Dans un document de test, ajouter une vue « Widget personnalisé » avec l'URL `https://<app>.up.railway.app/`.
+2. Accorder « Accès complet au document » au widget.
+3. Propriétaire : message vert « Propriétaire : vous pouvez créer des règles ».
+4. Partager le document à un autre compte en éditeur : message rouge, interface masquée.
+5. Sans accès complet : message orange qui demande de l'accorder.
+6. Vérifier dans les Règles d'accès du document qu'aucune règle n'a été ajoutée.

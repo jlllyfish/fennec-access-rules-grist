@@ -1,0 +1,8 @@
+body { font: 14px/1.4 system-ui, sans-serif; margin: 0; color: #262633; }
+main { padding: 12px 16px; }
+h1 { font-size: 18px; margin: 0; }
+.sub { margin: 2px 0 12px; color: #6b6b80; }
+.status { padding: 8px 10px; border-radius: 4px; background: #f0efec; }
+.status.ok { background: #e5f4e4; }
+.status.warn { background: #f9eeda; }
+.status.error { background: #fbebeb; }

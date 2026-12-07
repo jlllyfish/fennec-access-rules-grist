@@ -1,0 +1,15 @@
+{
+  "name": "fennec-access-rules-grist",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Widget Grist qui crée des règles d'accès à partir d'une demande en langage naturel, via Albert.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
