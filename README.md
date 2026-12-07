@@ -36,3 +36,21 @@ Railway (tests) ou Scalingo : l'application est détectée comme Node et lancée
 4. Partager le document à un autre compte en éditeur : message rouge, interface masquée.
 5. Sans accès complet : message orange qui demande de l'accorder.
 6. Vérifier dans les Règles d'accès du document qu'aucune règle n'a été ajoutée.
+
+## Tester Albert depuis un poste (étape 1)
+
+Hors navigateur, pour valider la clé, le modèle et le format JSON avant de toucher au widget.
+
+```sh
+read -s ALBERT_API_KEY && export ALBERT_API_KEY   # la clé ne reste pas dans l'historique du terminal
+node scripts/albert-check.mjs                     # options : --model ID, --runs 20, --timeout 60
+```
+
+Le script vérifie, sans jamais afficher la clé :
+
+1. `GET /models` avec la clé : liste des modèles de chat (`text-generation`).
+2. Sans clé, puis avec une clé fausse : refus 401 ou 403.
+3. Un `POST /chat/completions` avec `response_format: json_schema` : la réponse doit respecter le schéma.
+4. 20 appels à la suite : taux de JSON valide, temps médian et 90e centile, échecs par type (`b` = modèle saturé, `q` = quota, `t` = délai, `j` = JSON cassé, `s` = schéma non respecté).
+
+Code de sortie 0 si tout est bon.
